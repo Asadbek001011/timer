@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taym</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f4ff, #e0f2fe);
+            font-family: "Segoe UI", sans-serif;
+            color: #2c3e50;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 35px 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 920px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 2.4rem;
+            background: linear-gradient(90deg, #ff6b9d, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .timers-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .timer {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 260px;
+            max-width: 280px;
+        }
+
+        .timer:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .display {
+            font-size: 3.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 18px;
+            font-family: "Courier New", monospace;
+            letter-spacing: 5px;
+        }
+
+        .red {
+            color: #ff4d6d;
+        }
+
+        .green {
+            color: #2ecc71;
+        }
+
+        .blue {
+            color: #3498db;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            min-width: 100px;
+        }
+
+        .btn-start {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #45b8b0;
+            transform: scale(1.05);
+        }
+
+        .btn-stop {
+            background: #ff6b9d;
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: #ff4d7a;
+            transform: scale(1.05);
+        }
+
+        #notification {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            padding: 18px 32px;
+            border-radius: 16px;
+            font-size: 1.35rem;
+            font-weight: 600;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 1000;
+            text-align: center;
+            min-width: 340px;
+        }
+
+        #notification.show {
+            opacity: 1;
+            visibility: visible;
+            top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Taymery</h1>
+
+        <div class="timers-wrapper">
+            <!-- Таймер 1 -->
+            <div class="timer">
+                <div id="display1" class="display red">00:00</div>
+                <div class="controls">
+                    <button class="btn-stop" onclick="toggleTimer(1)">Stop</button>
+                    <button class="btn-start" onclick="startTimer(1)">Start</button>
+                </div>
+            </div>
+
+            <!-- Таймер 2 -->
+            <div class="timer">
+                <div id="display2" class="display green">00:00</div>
+                <div class="controls">
+                    <button class="btn-stop" onclick="toggleTimer(2)">Stop</button>
+                    <button class="btn-start" onclick="startTimer(2)">Start</button>
+                </div>
+            </div>
+
+
+            <!-- Таймер 3 -->
+            <div class="timer">
+                <div id="display3" class="display blue">00:00</div>
+                <div class="controls">
+                    <button class="btn-stop" onclick="toggleTimer(3)">Stop</button>
+                    <button class="btn-start" onclick="startTimer(3)">Start</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification">Vremya vyshlo!</div>
+
+    <script>
+        let timers = {
+            1: { time: 0, interval: null, running: false, color: "krasnogo" },
+            2: { time: 0, interval: null, running: false, color: "zelenogo" },
+            3: { time: 0, interval: null, running: false, color: "sinego" },
+        };
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+        }
+
+        function updateDisplay(id) {
+            document.getElementById(`display${id}`).textContent = formatTime(
+                timers[id].time,
+            );
+        }
+
+        function startTimer(id) {
+            const t = timers[id];
+            if (t.running) return;
+
+            t.running = true;
+            t.interval = setInterval(() => {
+                if (t.time > 0) {
+                    t.time--;
+                    updateDisplay(id);
+                } else {
+                    clearInterval(t.interval);
+                    t.running = false;
+                    showNotification(id);
+                }
+            }, 1000);
+        }
+
+        function stopTimer(id) {
+            const t = timers[id];
+            if (t.interval) clearInterval(t.interval);
+            t.interval = null;
+            t.running = false;
+        }
+
+        function toggleTimer(id) {
+            const t = timers[id];
+            if (t.running) {
+                stopTimer(id);
+            } else if (t.time > 0) {
+                startTimer(id);
+            }
+        }
+
+        function showNotification(id) {
+            const notif = document.getElementById("notification");
+            const color = timers[id].color;
+
+            notif.textContent = `Vremya zakonchilos u ${color}!`;
+
+            if (id === 1)
+                notif.style.background = "linear-gradient(90deg, #ff4d6d, #ff6b9d)";
+            else if (id === 2)
+                notif.style.background = "linear-gradient(90deg, #2ecc71, #1abc9c)";
+            else if (id === 3)
+                notif.style.background = "linear-gradient(90deg, #3498db, #5dade2)";
+
+            notif.classList.add("show");
+            setTimeout(() => notif.classList.remove("show"), 4500);
+        }
+
+        window.onload = () => {
+            timers[1].time = 30;
+            timers[2].time = 60;
+            timers[3].time = 120;
+
+            updateDisplay(1);
+            updateDisplay(2);
+            updateDisplay(3);
+        };
+    </script>
+</body>
+
+</html>
